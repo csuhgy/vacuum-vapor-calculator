@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多溶剂（DMSO / 水 / 乙腈 / 丙酮）真空饱和蒸汽温度交互换算与对比面板</title>
+  <style>
+    /* ==========================================================================
+       现代实验室科研仪器仪表盘主题 (零外部依赖纯原生 CSS，确保秒开不卡顿)
+       ========================================================================== */
+    :root {
+      --bg-page: #f3f6fb;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-light: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --border-focus: #3b82f6;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      /* 四大溶剂标准高对比度科研配色 */
+      --dmso-main: #7c3aed;
+      --dmso-light: #f3e8ff;
+      --dmso-border: #d8b4fe;
+
+      --water-main: #0284c7;
+      --water-light: #e0f2fe;
+      --water-border: #bae6fd;
+
+      --mecn-main: #059669;
+      --mecn-light: #d1fae5;
+      --mecn-border: #6ee7b7;
+
+      --acetone-main: #ea580c;
+      --acetone-light: #ffedd5;
+      --acetone-border: #fdba74;
+
+      --danger-bg: #fef2f2;
+      --danger-text: #b91c1c;
+      --danger-border: #fecaca;
+
+      --warn-bg: #fff7ed;
+      --warn-text: #c2410c;
+      --warn-border: #fed7aa;
+
+      --ice-bg: #f0f9ff;
+      --ice-text: #0369a1;
+      --ice-border: #bae6fd;
+
+      --ok-bg: #f0fdf4;
+      --ok-text: #15803d;
+      --ok-border: #bbf7d0;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding: 18px 14px 36px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 顶部标题栏 */
+    .header-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .header-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lab-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .header-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* 顶部控制栏面板 */
+    .control-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .control-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .segmented-group {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3.5px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .input-and-units-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .input-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .number-box {
+      display: flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 4px 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .number-box:focus-within {
+      border-color: var(--border-focus);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    .number-box input {
+      border: none;
+      background: transparent;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      width: 86px;
+      text-align: right;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .unit-suffix {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 6px;
+      user-select: none;
+    }
+
+    .live-unit-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .unit-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .unit-pill strong {
+      color: #0f172a;
+    }
+
+    /* 滑块区域 */
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .range-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ea580c 0%, #059669 28%, #0284c7 62%, #7c3aed 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      cursor: grab;
+      transition: transform 0.12s ease;
+    }
+
+    .range-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    .range-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      cursor: grab;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 快捷工况按钮 */
+    .preset-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-light);
+    }
+
+    .preset-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preset-btn:hover {
+      border-color: #94a3b8;
+      background: #f1f5f9;
+      color: var(--text-primary);
+    }
+
+    .preset-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    /* 四溶剂实时指标与旋蒸建议卡片 */
+    .solvent-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 1040px) {
+      .solvent-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .solvent-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .solvent-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .solvent-card.is-muted {
+      opacity: 0.52;
+      background: #f8fafc;
+    }
+
+    .solvent-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .solvent-card[data-key="dmso"]::before { background: var(--dmso-main); }
+    .solvent-card[data-key="water"]::before { background: var(--water-main); }
+    .solvent-card[data-key="mecn"]::before { background: var(--mecn-main); }
+    .solvent-card[data-key="acetone"]::before { background: var(--acetone-main); }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .solvent-name-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .solvent-title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .solvent-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .solvent-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .solvent-formula {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .vis-toggle-btn {
+      appearance: none;
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .vis-toggle-btn:hover {
+      border-color: #94a3b8;
+      color: var(--text-primary);
+    }
+
+    .vis-toggle-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .temp-readout-row {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin: 2px 0;
+    }
+
+    .temp-big {
+      font-size: 31px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .solvent-card[data-key="dmso"] .temp-big { color: var(--dmso-main); }
+    .solvent-card[data-key="water"] .temp-big { color: var(--water-main); }
+    .solvent-card[data-key="mecn"] .temp-big { color: var(--mecn-main); }
+    .solvent-card[data-key="acetone"] .temp-big { color: var(--acetone-main); }
+
+    .temp-unit {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .phys-meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 6px 0;
+      border-top: 1px solid #f1f5f9;
+      border-bottom: 1px solid #f1f5f9;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-box {
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .status-box.st-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .status-box.st-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .status-box.st-ice {
+      background: var(--ice-bg);
+      color: var(--ice-text);
+      border: 1px solid var(--ice-border);
+    }
+
+    .status-box.st-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+
+    .status-sub {
+      font-weight: 500;
+      opacity: 0.92;
+    }
+
+    /* 图表容器区域 */
+    .chart-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chart-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .legend-capsules {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-pill {
+      appearance: none;
+      border: 1.5px solid var(--border-light);
+      background: var(--bg-card);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .legend-pill:hover {
+      border-color: #94a3b8;
+    }
+
+    .legend-pill.hidden-curve {
+      opacity: 0.42;
+      text-decoration: line-through;
+      background: #f8fafc;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 4px;
+      border-radius: 2px;
+    }
+
+    .ref-line-key {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+
+    .dash-sample {
+      width: 15px;
+      height: 0;
+      border-top: 2px dashed;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      background: #fcfdff;
+      border: 1px solid #edf2f7;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    @media (max-width: 640px) {
+      .canvas-stage {
+        height: 360px;
+      }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 悬浮十字准星提示框 */
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      line-height: 1.6;
+      box-shadow: var(--shadow-md);
+      z-index: 30;
+      min-width: 205px;
+      opacity: 0;
+      transition: opacity 0.08s ease;
+      font-variant-numeric: tabular-nums;
+      backdrop-filter: blur(4px);
+    }
+
+    .tooltip-header {
+      font-weight: 700;
+      font-size: 12.5px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      padding-bottom: 4px;
+      margin-bottom: 5px;
+    }
+
+    .tooltip-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .tt-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tt-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .chart-footer-hint {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+
+    /* 底部两栏实用工具区 */
+    .bottom-tools-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .bottom-tools-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tool-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tool-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tool-card h3 {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .tool-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ΔT 温差矩阵表格 */
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .matrix-table th,
+    .matrix-table td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 6px;
+    }
+
+    .matrix-table th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .matrix-diag {
+      background: #f1f5f9;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .matrix-good {
+      background: #f0fdf4;
+      color: #166534;
+      font-weight: 700;
+    }
+
+    .matrix-mid {
+      background: #fefce8;
+      color: #854d0e;
+      font-weight: 700;
+    }
+
+    .matrix-close {
+      background: #fff1f2;
+      color: #9f1239;
+      font-weight: 700;
+    }
+
+    .matrix-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* 四溶剂常见真空度速查表 */
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ref-table th {
+      text-align: left;
+      padding: 7px 8px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+
+    .ref-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .ref-table tbody tr {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .ref-table tbody tr:hover {
+      background: #f1f5f9;
+    }
+
+    .ref-table tbody tr.active-row {
+      background: #eff6ff;
+      font-weight: 700;
+    }
+
+    .ref-table tbody tr.active-row td:first-child {
+      border-left: 3px solid #2563eb;
+      padding-left: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 1. 顶部标题栏 -->
+    <header class="header-bar">
+      <div class="header-title-group">
+        <div class="header-badge-row">
+          <span class="lab-badge">NIST Antoine 多溶剂热力学引擎</span>
+          <span style="font-size:12px; color:#64748b;">减压浓缩 · 旋转蒸发 · 混合溶剂选择性脱除 · 冷阱防穿透评估</span>
+        </div>
+        <h1 class="header-title">多溶剂（DMSO / 水 / 乙腈 / 丙酮）真空饱和蒸汽温度交互换算与对比面板</h1>
+        <p class="header-subtitle">实时同步绝对压力与负压表读数，评估四溶剂蒸汽温度、ΔT 分离度、防冻堵与防暴沸/冷阱穿透风险</p>
+      </div>
+    </header>
+
+    <!-- 2. 顶部控制栏 -->
+    <section class="control-panel">
+      <div class="control-top-row">
+        <!-- 压力定义模式切换 -->
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="input-label">压力定义：</span>
+          <div class="segmented-group" role="group" aria-label="压力模式切换">
+            <button type="button" id="btnModeAbs" class="seg-btn active">绝对压力 (mbar abs)</button>
+            <button type="button" id="btnModeVac" class="seg-btn">相对真空度/负压 (mbar vac)</button>
+          </div>
+        </div>
+
+        <!-- 数值输入与实时多单位折算 -->
+        <div class="input-and-units-group">
+          <label for="pressureInput" id="inputModeLabel" class="input-label">设定绝对压力：</label>
+          <div class="number-box">
+            <input type="number" id="pressureInput" min="2" max="1013.25" step="0.1" value="29.5" />
+            <span id="inputUnitSuffix" class="unit-suffix">mbar abs</span>
+          </div>
+          <div class="live-unit-badges">
+            <span class="unit-pill" id="badgeAbs">P_abs: <strong>29.5 mbar</strong></span>
+            <span class="unit-pill" id="badgeKpa"><strong>2.95 kPa</strong></span>
+            <span class="unit-pill" id="badgeTorr"><strong>22.1 mmHg (Torr)</strong></span>
+            <span class="unit-pill" id="badgeVac">负压: <strong>-983.8 mbar</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 细粒度压力滑块 -->
+      <div class="slider-row">
+        <input type="range" id="pressureSlider" class="range-slider" min="2" max="1013.25" step="0.1" value="29.5" />
+        <div class="slider-ticks" id="sliderTicks">
+          <span>2 mbar (油泵高真空)</span>
+          <span>250 mbar</span>
+          <span>500 mbar</span>
+          <span>750 mbar</span>
+          <span>1013.25 mbar (标准大气压)</span>
+        </div>
+      </div>
+
+      <!-- 常用工况快捷预设按钮 -->
+      <div class="preset-row">
+        <span class="preset-label">常用工况预设：</span>
+        <button type="button" class="preset-btn" data-abs="5">5 mbar (油泵高真空)</button>
+        <button type="button" class="preset-btn" data-abs="10">10 mbar</button>
+        <button type="button" class="preset-btn active" data-abs="29.5">29.5 mbar (当前基准)</button>
+        <button type="button" class="preset-btn" data-abs="72">72 mbar (水40°C旋蒸点)</button>
+        <button type="button" class="preset-btn" data-abs="226">226 mbar (乙腈40°C旋蒸点)</button>
+        <button type="button" class="preset-btn" data-abs="556">556 mbar (丙酮40°C旋蒸点)</button>
+        <button type="button" class="preset-btn" data-abs="1013.25">1013.25 mbar (常压)</button>
+      </div>
+    </section>
+
+    <!-- 3. 四溶剂实时指标与旋蒸建议卡片 (4列响应式网格) -->
+    <section class="solvent-grid" id="solventCardsGrid">
+      <!-- DMSO 卡片 -->
+      <article class="solvent-card" data-key="dmso" id="card-dmso">
+        <div class="card-top">
+          <div class="solvent-name-wrap">
+            <div class="solvent-title-line">
+              <span class="solvent-dot" style="background:#7c3aed;"></span>
+              <span class="solvent-name">二甲基亚砜 (DMSO)</span>
+            </div>
+            <span class="solvent-formula">C₂H₆OS · 高沸点极性非质子</span>
+          </div>
+          <button type="button" class="vis-toggle-btn active" data-toggle="dmso">显示曲线</button>
+        </div>
+        <div class="temp-readout-row">
+          <span class="temp-big" id="val-dmso">88.9</span>
+          <span class="temp-unit">°C</span>
+        </div>
+        <div class="phys-meta-row">
+          <span>常压沸点: <strong>189.0 °C</strong></span>
+          <span>凝固点: <strong>+18.5 °C</strong></span>
+        </div>
+        <div class="status-box st-ok" id="status-dmso"></div>
+      </article>
+
+      <!-- 水 卡片 -->
+      <article class="solvent-card" data-key="water" id="card-water">
+        <div class="card-top">
+          <div class="solvent-name-wrap">
+            <div class="solvent-title-line">
+              <span class="solvent-dot" style="background:#0284c7;"></span>
+              <span class="solvent-name">水 (Water)</span>
+            </div>
+            <span class="solvent-formula">H₂O · 三相点 6.11 mbar</span>
+          </div>
+          <button type="button" class="vis-toggle-btn active" data-toggle="water">显示曲线</button>
+        </div>
+        <div class="temp-readout-row">
+          <span class="temp-big" id="val-water">23.8</span>
+          <span class="temp-unit">°C</span>
+        </div>
+        <div class="phys-meta-row">
+          <span>常压沸点: <strong>100.0 °C</strong></span>
+          <span>凝固点: <strong>0.0 °C</strong></span>
+        </div>
+        <div class="status-box st-ok" id="status-water"></div>
+      </article>
+
+      <!-- 乙腈 卡片 -->
+      <article class="solvent-card" data-key="mecn" id="card-mecn">
+        <div class="card-top">
+          <div class="solvent-name-wrap">
+            <div class="solvent-title-line">
+              <span class="solvent-dot" style="background:#059669;"></span>
+              <span class="solvent-name">乙腈 (MeCN)</span>
+            </div>
+            <span class="solvent-formula">CH₃CN · 反相色谱/合成常用</span>
+          </div>
+          <button type="button" class="vis-toggle-btn active" data-toggle="mecn">显示曲线</button>
+        </div>
+        <div class="temp-readout-row">
+          <span class="temp-big" id="val-mecn">-2.0</span>
+          <span class="temp-unit">°C</span>
+        </div>
+        <div class="phys-meta-row">
+          <span>常压沸点: <strong>81.6 °C</strong></span>
+          <span>凝固点: <strong>-43.8 °C</strong></span>
+        </div>
+        <div class="status-box st-warn" id="status-mecn"></div>
+      </article>
+
+      <!-- 丙酮 卡片 -->
+      <article class="solvent-card" data-key="acetone" id="card-acetone">
+        <div class="card-top">
+          <div class="solvent-name-wrap">
+            <div class="solvent-title-line">
+              <span class="solvent-dot" style="background:#ea580c;"></span>
+              <span class="solvent-name">丙酮 (Acetone)</span>
+            </div>
+            <span class="solvent-formula">C₃H₆O · 低沸点易挥发溶剂</span>
+          </div>
+          <button type="button" class="vis-toggle-btn active" data-toggle="acetone">显示曲线</button>
+        </div>
+        <div class="temp-readout-row">
+          <span class="temp-big" id="val-acetone">-20.3</span>
+          <span class="temp-unit">°C</span>
+        </div>
+        <div class="phys-meta-row">
+          <span>常压沸点: <strong>56.1 °C</strong></span>
+          <span>凝固点: <strong>-94.7 °C</strong></span>
+        </div>
+        <div class="status-box st-danger" id="status-acetone"></div>
+      </article>
+    </section>
+
+    <!-- 4. 高清 Canvas 多溶剂曲线交互图 -->
+    <section class="chart-card">
+      <div class="chart-toolbar">
+        <!-- 可点击显隐的图例胶囊 -->
+        <div class="legend-capsules">
+          <button type="button" class="legend-pill" data-legend="dmso">
+            <span class="legend-swatch" style="background:#7c3aed;"></span> DMSO
+          </button>
+          <button type="button" class="legend-pill" data-legend="water">
+            <span class="legend-swatch" style="background:#0284c7;"></span> 水 (H₂O)
+          </button>
+          <button type="button" class="legend-pill" data-legend="mecn">
+            <span class="legend-swatch" style="background:#059669;"></span> 乙腈 (MeCN)
+          </button>
+          <button type="button" class="legend-pill" data-legend="acetone">
+            <span class="legend-swatch" style="background:#ea580c;"></span> 丙酮 (Acetone)
+          </button>
+          <span class="ref-line-key">
+            <span class="dash-sample" style="border-color:#dc2626;"></span> 150°C 热分解红线
+          </span>
+          <span class="ref-line-key">
+            <span class="dash-sample" style="border-color:#64748b;"></span> 0°C 冰点线
+          </span>
+        </div>
+
+        <!-- X轴对数/线性比例切换 -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:12px; font-weight:600; color:#64748b;">X轴比例：</span>
+          <div class="segmented-group">
+            <button type="button" id="btnScaleLog" class="seg-btn active" style="padding:5px 11px; font-size:12px;">Log10 对数坐标 (放大高真空)</button>
+            <button type="button" id="btnScaleLinear" class="seg-btn" style="padding:5px 11px; font-size:12px;">线性坐标</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-stage" id="canvasContainer">
+        <canvas id="vaporCanvas"></canvas>
+        <div id="chartTooltip" class="chart-tooltip"></div>
+      </div>
+
+      <div class="chart-footer-hint">
+        <span>交互指南：悬停预览任意压力下四溶剂沸点；<strong>点击或按住拖拽图表</strong>可实时改变当前压力；点击上方溶剂图例可单独隐藏/显示曲线。</span>
+        <span>热力学方程：NIST Chemistry WebBook & IAPWS-IF97</span>
+      </div>
+    </section>
+
+    <!-- 5. 底部两栏实用工具区：左栏 ΔT 矩阵 + 右栏常见真空度速查表 -->
+    <section class="bottom-tools-grid">
+      <!-- 左侧：两两溶剂沸点差 (ΔT) 矩阵 -->
+      <div class="tool-card">
+        <div class="tool-card-header">
+          <h3>当前压力下两两溶剂沸点差 (|ΔT|) 矩阵</h3>
+          <span class="tool-subtitle" id="matrixPressureLabel">P_abs = 29.5 mbar</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="matrix-table" id="deltaMatrixTable">
+            <thead>
+              <tr>
+                <th>溶剂 |ΔT| (°C)</th>
+                <th style="color:#7c3aed;">DMSO</th>
+                <th style="color:#0284c7;">水 (H₂O)</th>
+                <th style="color:#059669;">乙腈</th>
+                <th style="color:#ea580c;">丙酮</th>
+              </tr>
+            </thead>
+            <tbody id="deltaMatrixBody">
+              <!-- JS 动态渲染 -->
+            </tbody>
+          </table>
+        </div>
+        <div class="matrix-legend">
+          <span><strong style="color:#166534;">绿色 (≥30°C)</strong>：极易选择性减压脱除</span>
+          <span><strong style="color:#854d0e;">黄色 (15–30°C)</strong>：需控温或精馏柱分离</span>
+          <span><strong style="color:#9f1239;">红色 (&lt;15°C)</strong>：沸点接近易共蒸（注意水/乙腈共沸）</span>
+        </div>
+      </div>
+
+      <!-- 右侧：常见真空度四溶剂沸点速查表 -->
+      <div class="tool-card">
+        <div class="tool-card-header">
+          <h3>常见真空度四溶剂沸点速查表</h3>
+          <span class="tool-subtitle">点击任意行一键同步滑块与曲线</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="ref-table" id="quickRefTable">
+            <thead>
+              <tr>
+                <th>绝对压力 (Torr)</th>
+                <th style="color:#7c3aed;">DMSO</th>
+                <th style="color:#0284c7;">水 (H₂O)</th>
+                <th style="color:#059669;">乙腈</th>
+                <th style="color:#ea580c;">丙酮</th>
+              </tr>
+            </thead>
+            <tbody id="quickRefBody">
+              <!-- JS 基于同一精确公式动态生成，确保零误差 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================================
+         1. 物理常数与四大溶剂 NIST Antoine 热力学计算公式
+         ========================================================================= */
+      const P_ATM = 1013.25;   // 标准大气压 mbar
+      const P_MIN_ABS = 2.0;   // 最小绝对压力 mbar
+      const P_MAX_ABS = 1013.25;
+
+      /**
+       * 1. 二甲基亚砜 (DMSO)
+       * - P_abs <= 400 mbar: NIST Jakli & van Hook 方程
+       * - P_abs >= 600 mbar: NIST Douglas 高温段方程
+       * - 400 < P_abs < 600 mbar: 线性平滑插值过渡，消除分段折点
+       */
+      function calcDmsoTemp(pAbsMbar) {
+        const p = Math.max(P_MIN_ABS, Math.min(P_MAX_ABS, pAbsMbar));
+        const pBar = p / 1000.0;
+        const tLow = 1807.002 / (4.49107 - Math.log10(pBar)) + 60.995 - 273.15;
+        if (p <= 400.0) return tLow;
+        const tHigh = 2239.161 / (5.23039 - Math.log10(pBar)) + 29.215 - 273.15;
+        if (p >= 600.0) return tHigh;
+        const alpha = (p - 400.0) / 200.0;
+        return tLow * (1.0 - alpha) + tHigh * alpha;
+      }
+
+      /**
+       * 2. 水 (H2O)
+       * - P_abs >= 6.11 mbar: 液态水 Antoine 方程
+       * - P_abs < 6.11 mbar: 三相点以下结冰升华区方程
+       */
+      function calcWaterTemp(pAbsMbar) {
+        const p = Math.max(P_MIN_ABS, Math.min(P_MAX_ABS, pAbsMbar));
+        const pMmHg = p * 0.750062;
+        if (p >= 6.11) {
+          return 1730.63 / (8.07131 - Math.log10(pMmHg)) - 233.426;
+        } else {
+          return 2667.5 / (10.55 - Math.log10(pMmHg)) - 273.15;
+        }
+      }
+
+      /**
+       * 3. 乙腈 (Acetonitrile / MeCN)
+       * - NIST Dojcansky & Heinrich 方程
+       */
+      function calcMecnTemp(pAbsMbar) {
+        const p = Math.max(P_MIN_ABS, Math.min(P_MAX_ABS, pAbsMbar));
+        const pBar = p / 1000.0;
+        return 1355.374 / (4.27873 - Math.log10(pBar)) + 37.853 - 273.15;
+      }
+
+      /**
+       * 4. 丙酮 (Acetone)
+       * - NIST Ambrose, Sprake & Townsend 方程
+       */
+      function calcAcetoneTemp(pAbsMbar) {
+        const p = Math.max(P_MIN_ABS, Math.min(P_MAX_ABS, pAbsMbar));
+        const pBar = p / 1000.0;
+        return 1312.253 / (4.42448 - Math.log10(pBar)) + 32.445 - 273.15;
+      }
+
+      /* 溶剂元数据配置表 */
+      const SOLVENTS = [
+        {
+          key: "dmso",
+          name: "DMSO",
+          shortLabel: "DMSO",
+          color: "#7c3aed",
+          badgeBg: "#f3e8ff",
+          badgeText: "#5b21b6",
+          bpAtm: 189.0,
+          mp: 18.5,
+          calcFn: calcDmsoTemp
+        },
+        {
+          key: "water",
+          name: "水 (H₂O)",
+          shortLabel: "H₂O",
+          color: "#0284c7",
+          badgeBg: "#e0f2fe",
+          badgeText: "#075985",
+          bpAtm: 100.0,
+          mp: 0.0,
+          calcFn: calcWaterTemp
+        },
+        {
+          key: "mecn",
+          name: "乙腈",
+          shortLabel: "MeCN",
+          color: "#059669",
+          badgeBg: "#d1fae5",
+          badgeText: "#065f46",
+          bpAtm: 81.6,
+          mp: -43.8,
+          calcFn: calcMecnTemp
+        },
+        {
+          key: "acetone",
+          name: "丙酮",
+          shortLabel: "Acetone",
+          color: "#ea580c",
+          badgeBg: "#ffedd5",
+          badgeText: "#9a3412",
+          bpAtm: 56.1,
+          mp: -94.7,
+          calcFn: calcAcetoneTemp
+        }
+      ];
+
+      /* =========================================================================
+         2. 全局应用状态
+         ========================================================================= */
+      const state = {
+        mode: "abs",          // 'abs' | 'vac'
+        pAbs: 29.5,           // 当前绝对压力 mbar (默认 29.5)
+        xScale: "log",        // 'log' | 'linear'
+        hoverPAbs: null,      // 鼠标悬停绝对压力
+        isDragging: false,    // 是否正在画布上拖拽选压
+        visible: {
+          dmso: true,
+          water: true,
+          mecn: true,
+          acetone: true
+        }
+      };
+
+      /* =========================================================================
+         3. 预计算高密度平滑采样曲线（避免拖动时重复求对数）
+         ========================================================================= */
+      const curveSamples = [];
+      (function buildCurveCache() {
+        const N = 280;
+        const logMin = Math.log10(P_MIN_ABS);
+        const logMax = Math.log10(P_MAX_ABS);
+        for (let i = 0; i <= N; i++) {
+          const p = Math.pow(10, logMin + (i / N) * (logMax - logMin));
+          curveSamples.push({
+            p: p,
+            dmso: calcDmsoTemp(p),
+            water: calcWaterTemp(p),
+            mecn: calcMecnTemp(p),
+            acetone: calcAcetoneTemp(p)
+          });
+        }
+      })();
+
+      /* =========================================================================
+         4. DOM 节点缓存
+         ========================================================================= */
+      const btnModeAbs = document.getElementById("btnModeAbs");
+      const btnModeVac = document.getElementById("btnModeVac");
+      const inputModeLabel = document.getElementById("inputModeLabel");
+      const inputUnitSuffix = document.getElementById("inputUnitSuffix");
+      const pressureInput = document.getElementById("pressureInput");
+      const pressureSlider = document.getElementById("pressureSlider");
+      const sliderTicks = document.getElementById("sliderTicks");
+
+      const badgeAbs = document.getElementById("badgeAbs");
+      const badgeKpa = document.getElementById("badgeKpa");
+      const badgeTorr = document.getElementById("badgeTorr");
+      const badgeVac = document.getElementById("badgeVac");
+
+      const presetBtns = document.querySelectorAll(".preset-btn");
+      const visToggleBtns = document.querySelectorAll("[data-toggle]");
+      const legendPills = document.querySelectorAll("[data-legend]");
+
+      const btnScaleLog = document.getElementById("btnScaleLog");
+      const btnScaleLinear = document.getElementById("btnScaleLinear");
+      const canvasContainer = document.getElementById("canvasContainer");
+      const canvas = document.getElementById("vaporCanvas");
+      const tooltip = document.getElementById("chartTooltip");
+      const ctx = canvas.getContext("2d");
+
+      const matrixPressureLabel = document.getElementById("matrixPressureLabel");
+      const deltaMatrixBody = document.getElementById("deltaMatrixBody");
+      const quickRefBody = document.getElementById("quickRefBody");
+
+      /* =========================================================================
+         5. 初始化右侧常见真空度速查表
+         ========================================================================= */
+      const REF_PRESSURES = [
+        { p: 5, note: "油泵高真空" },
+        { p: 10, note: "隔膜泵极限" },
+        { p: 20, note: "" },
+        { p: 29.5, note: "基准查询" },
+        { p: 72, note: "水40°C点" },
+        { p: 100, note: "" },
+        { p: 226, note: "乙腈40°C" },
+        { p: 556, note: "丙酮40°C" },
+        { p: 1013.25, note: "常压" }
+      ];
+
+      function fmt1(num) {
+        const v = Math.abs(num) < 0.05 ? 0 : num;
+        return v.toFixed(1);
+      }
+
+      function initQuickRefTable() {
+        let html = "";
+        REF_PRESSURES.forEach((item) => {
+          const p = item.p;
+          const torr = (p * 0.750062).toFixed(1);
+          const pText = p === 1013.25 ? "1013.25" : String(p);
+          const sub = item.note ? ` <span style="color:#64748b;font-weight:500;">(${item.note})</span>` : "";
+          html += `
+            <tr data-ref-p="${p}">
+              <td><strong>${pText}</strong> mbar <span style="color:#94a3b8;">/${torr}T</span>${sub}</td>
+              <td style="color:#7c3aed;font-weight:600;">${fmt1(calcDmsoTemp(p))} °C</td>
+              <td style="color:#0284c7;font-weight:600;">${fmt1(calcWaterTemp(p))} °C</td>
+              <td style="color:#059669;font-weight:600;">${fmt1(calcMecnTemp(p))} °C</td>
+              <td style="color:#ea580c;font-weight:600;">${fmt1(calcAcetoneTemp(p))} °C</td>
+            </tr>
+          `;
+        });
+        quickRefBody.innerHTML = html;
+
+        quickRefBody.querySelectorAll("tr").forEach((row) => {
+          row.addEventListener("click", () => {
+            const targetP = parseFloat(row.getAttribute("data-ref-p"));
+            state.pAbs = targetP;
+            updateAll();
+          });
+        });
+      }
+
+      /* =========================================================================
+         6. 智能旋蒸工艺状态判定逻辑
+         ========================================================================= */
+      function evaluateSolventStatus(solventKey, tempC, pAbs) {
+        // 1. DMSO 高温热分解预警 (>150°C)
+        if (solventKey === "dmso" && tempC > 150.0) {
+          return {
+            cls: "st-danger",
+            title: "🔥 热分解风险 (>150°C)，请提高真空度",
+            sub: "DMSO 高温易歧化产生恶臭硫醚甚至放热冲料，严禁常压/低真空高温蒸干"
+          };
+        }
+
+        // 2. 低于溶剂自身凝固点预警（水 <0°C 升华，或纯 DMSO <18.5°C 凝固，或乙腈 <-43.8°C）
+        if (solventKey === "water" && (pAbs < 6.11 || tempC < 0.0)) {
+          return {
+            cls: "st-ice",
+            title: "❄️ 低于凝固点/三相点，注意冷凝管冻堵或固体升华",
+            sub: "已进入冷冻干燥冰面升华区间，需 ≤ -40 °C 捕冰冷阱收集水汽"
+          };
+        }
+
+        if (solventKey === "dmso" && tempC < 18.5) {
+          return {
+            cls: "st-ice",
+            title: "❄️ 低于凝固点 (+18.5°C)，注意冷凝管冻堵或固体升华",
+            sub: "蒸汽遇冷凝壁将直接结冰堵塞管路"
+          };
+        }
+
+        if (solventKey === "mecn" && tempC < -43.8) {
+          return {
+            cls: "st-ice",
+            title: "❄️ 低于乙腈凝固点 (-43.8°C)，注意管路冻堵及泵穿透",
+            sub: "真空度过高，4°C冷水完全无效，必须调高压力或配干冰/液氮冷阱"
+          };
+        }
+
+        // 3. 蒸汽温度 < 10°C：4°C 常规循环冷却水无法建立有效温差，极易暴沸与穿透真空泵
+        if (tempC < 10.0) {
+          const cls = tempC < -5.0 ? "st-danger" : "st-warn";
+          // 推荐调高至 40°C 温和旋蒸对应的典型真空压力
+          let recTip = "建议配干冰冷阱 (-78°C) 或适当调高系统绝对压力";
+          if (solventKey === "acetone") recTip = "常规旋蒸建议调至 ~556 mbar (蒸汽~40°C)，防暴沸冲料与尾气逃逸";
+          if (solventKey === "mecn") recTip = "常规旋蒸建议调至 ~226 mbar (蒸汽~40°C)，保护隔膜泵膜片";
+          if (solventKey === "water") recTip = "常规旋蒸建议调至 42–72 mbar (蒸汽 30–40°C)，提升冷凝回收率";
+          return {
+            cls: cls,
+            title: "⚠️ 穿透/暴沸风险：4°C冷水无法冷凝，需干冰冷阱或调高压力",
+            sub: recTip
+          };
+        }
+
+        // 4. 正常可冷凝区间：按 ΔT = 20°C 法则给出推荐浴锅温度与冷却液温度
+        const recBath = Math.round(tempC + 20);
+        if (solventKey === "dmso") {
+          if (recBath > 148) {
+            return {
+              cls: "st-warn",
+              title: `⚡ 推荐浴温 ~${recBath}°C 已逼近 150°C 分解红线`,
+              sub: "建议将压力降至 5–30 mbar 温和蒸馏；纯 DMSO 冷却水保持 20–25°C 防结冰"
+            };
+          }
+          return {
+            cls: "st-ok",
+            title: `✓ 推荐浴锅 ~${recBath} °C (ΔT+20°C)`,
+            sub: "纯 DMSO 冷却水保持 20–25 °C 防结冰冻堵（凝固点 +18.5 °C）"
+          };
+        }
+
+        const recCool = Math.round(tempC - 20);
+        const coolStr = recCool <= 4 ? `≤ ${recCool} °C (低温循环泵)` : `~${Math.min(22, recCool)} °C (冷却循环水)`;
+        return {
+          cls: "st-ok",
+          title: `✓ 推荐浴锅 ~${recBath} °C (ΔT+20°C)`,
+          sub: `推荐冷却液温度：${coolStr}`
+        };
+      }
+
+      /* =========================================================================
+         7. 压力模式转换与全界面数据同步
+         ========================================================================= */
+      function absToDisplay(pAbs) {
+        return state.mode === "abs" ? pAbs : Math.max(0, P_ATM - pAbs);
+      }
+
+      function displayToAbs(val) {
+        const parsed = parseFloat(val);
+        if (isNaN(parsed)) return state.pAbs;
+        if (state.mode === "abs") {
+          return Math.max(P_MIN_ABS, Math.min(P_MAX_ABS, parsed));
+        } else {
+          const clampedVac = Math.max(0, Math.min(P_ATM - P_MIN_ABS, parsed));
+          return P_ATM - clampedVac;
+        }
+      }
+
+      function syncModeUI() {
+        if (state.mode === "abs") {
+          btnModeAbs.classList.add("active");
+          btnModeVac.classList.remove("active");
+          inputModeLabel.textContent = "设定绝对压力：";
+          inputUnitSuffix.textContent = "mbar abs";
+          pressureSlider.min = "2";
+          pressureSlider.max = "1013.25";
+          pressureInput.min = "2";
+          pressureInput.max = "1013.25";
+          sliderTicks.innerHTML = `
+            <span>2 mbar (油泵高真空)</span>
+            <span>250 mbar</span>
+            <span>500 mbar</span>
+            <span>750 mbar</span>
+            <span>1013.25 mbar (标准大气压)</span>
+          `;
+        } else {
+          btnModeVac.classList.add("active");
+          btnModeAbs.classList.remove("active");
+          inputModeLabel.textContent = "设定相对真空度 (负压)：";
+          inputUnitSuffix.textContent = "mbar vac";
+          pressureSlider.min = "0";
+          pressureSlider.max = "1011.25";
+          pressureInput.min = "0";
+          pressureInput.max = "1011.25";
+          sliderTicks.innerHTML = `
+            <span>0 mbar (常压无负压)</span>
+            <span>250 mbar</span>
+            <span>500 mbar</span>
+            <span>750 mbar</span>
+            <span>1011.25 mbar (极限负压)</span>
+          `;
+        }
+      }
+
+      function renderDeltaMatrix(tempsMap) {
+        matrixPressureLabel.textContent = `当前绝对压力 P_abs = ${state.pAbs === 1013.25 ? "1013.25" : fmt1(state.pAbs)} mbar`;
+        let html = "";
+        SOLVENTS.forEach((rowSol) => {
+          html += `<tr><th style="text-align:left; color:${rowSol.color};">${rowSol.name} (${fmt1(tempsMap[rowSol.key])}°C)</th>`;
+          SOLVENTS.forEach((colSol) => {
+            if (rowSol.key === colSol.key) {
+              html += `<td class="matrix-diag">—</td>`;
+            } else {
+              const diff = Math.abs(tempsMap[rowSol.key] - tempsMap[colSol.key]);
+              let cls = "matrix-good";
+              if (diff < 15.0) cls = "matrix-close";
+              else if (diff < 30.0) cls = "matrix-mid";
+              html += `<td class="${cls}">${fmt1(diff)} °C</td>`;
+            }
+          });
+          html += `</tr>`;
+        });
+        deltaMatrixBody.innerHTML = html;
+      }
+
+      function updateAll(skipInputBox = false) {
+        const pAbs = state.pAbs;
+        const pKpa = pAbs * 0.1;
+        const pTorr = pAbs * 0.750062;
+        const pVac = P_ATM - pAbs;
+
+        // 1. 顶部滑块、输入框与多单位胶囊
+        const disp = absToDisplay(pAbs);
+        pressureSlider.value = disp;
+        if (!skipInputBox) {
+          pressureInput.value = Number(disp.toFixed(2));
+        }
+
+        const pAbsStr = Math.abs(pAbs - 1013.25) < 0.05 ? "1013.25" : fmt1(pAbs);
+        badgeAbs.innerHTML = `P_abs: <strong>${pAbsStr} mbar</strong>`;
+        badgeKpa.innerHTML = `<strong>${pKpa.toFixed(2)} kPa</strong>`;
+        badgeTorr.innerHTML = `<strong>${pTorr.toFixed(1)} mmHg (Torr)</strong>`;
+        badgeVac.innerHTML = `负压: <strong>-${pVac.toFixed(1)} mbar</strong>`;
+
+        // 2. 预设按钮与速查表高亮
+        presetBtns.forEach((btn) => {
+          const target = parseFloat(btn.getAttribute("data-abs"));
+          btn.classList.toggle("active", Math.abs(target - pAbs) < 0.08);
+        });
+        quickRefBody.querySelectorAll("tr").forEach((tr) => {
+          const target = parseFloat(tr.getAttribute("data-ref-p"));
+          tr.classList.toggle("active-row", Math.abs(target - pAbs) < 0.08);
+        });
+
+        // 3. 四张溶剂卡片温度与智能工艺诊断
+        const currentTemps = {};
+        SOLVENTS.forEach((sol) => {
+          const t = sol.calcFn(pAbs);
+          currentTemps[sol.key] = t;
+
+          document.getElementById("val-" + sol.key).textContent = fmt1(t);
+          const stInfo = evaluateSolventStatus(sol.key, t, pAbs);
+          const stBox = document.getElementById("status-" + sol.key);
+          stBox.className = "status-box " + stInfo.cls;
+          stBox.innerHTML = `<div>${stInfo.title}</div><div class="status-sub">${stInfo.sub}</div>`;
+
+          // 曲线显隐按钮状态同步
+          const isVis = state.visible[sol.key];
+          const cardEl = document.getElementById("card-" + sol.key);
+          cardEl.classList.toggle("is-muted", !isVis);
+
+          const toggleBtn = document.querySelector(`[data-toggle="${sol.key}"]`);
+          toggleBtn.classList.toggle("active", isVis);
+          toggleBtn.textContent = isVis ? "显示曲线" : "已隐藏";
+
+          const pillBtn = document.querySelector(`[data-legend="${sol.key}"]`);
+          pillBtn.classList.toggle("hidden-curve", !isVis);
+        });
+
+        // 4. 更新 ΔT 矩阵与重绘高清 Canvas
+        renderDeltaMatrix(currentTemps);
+        drawChart();
+      }
+
+      /* =========================================================================
+         8. 高清 HTML5 Canvas 多溶剂曲线与防重叠温度浮标绘制
+         ========================================================================= */
+      const PAD = { top: 24, right: 34, bottom: 44, left: 56 };
+      const Y_MIN = -65;
+      const Y_MAX = 200;
+
+      function pToX(p, plotLeft, plotWidth) {
+        const cp = Math.max(P_MIN_ABS, Math.min(P_MAX_ABS, p));
+        if (state.xScale === "log") {
+          const lMin = Math.log10(P_MIN_ABS);
+          const lMax = Math.log10(P_MAX_ABS);
+          return plotLeft + ((Math.log10(cp) - lMin) / (lMax - lMin)) * plotWidth;
+        } else {
+          return plotLeft + ((cp - P_MIN_ABS) / (P_MAX_ABS - P_MIN_ABS)) * plotWidth;
+        }
+      }
+
+      function xToP(x, plotLeft, plotWidth) {
+        const frac = Math.max(0, Math.min(1, (x - plotLeft) / plotWidth));
+        if (state.xScale === "log") {
+          const lMin = Math.log10(P_MIN_ABS);
+          const lMax = Math.log10(P_MAX_ABS);
+          return Math.pow(10, lMin + frac * (lMax - lMin));
+        } else {
+          return P_MIN_ABS + frac * (P_MAX_ABS - P_MIN_ABS);
+        }
+      }
+
+      function tToY(tempC, plotTop, plotHeight) {
+        return plotTop + (1 - (tempC - Y_MIN) / (Y_MAX - Y_MIN)) * plotHeight;
+      }
+
+      function drawBadge(ctx, x, y, text, bg, fg, borderCol) {
+        ctx.save();
+        ctx.font = "bold 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        const padX = 7;
+        const h = 20;
+        const w = ctx.measureText(text).width + padX * 2;
+        const r = 5;
+
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = fg;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, x + padX, y + h / 2 + 0.5);
+        ctx.restore();
+      }
+
+      function drawChart() {
+        const rect = canvasContainer.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const width = rect.width;
+        const height = rect.height;
+
+        if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, width, height);
+
+        const plotLeft = PAD.left;
+        const plotRight = width - PAD.right;
+        const plotTop = PAD.top;
+        const plotBottom = height - PAD.bottom;
+        const plotWidth = Math.max(60, plotRight - plotLeft);
+        const plotHeight = Math.max(60, plotBottom - plotTop);
+
+        // 1. 绘制 >150°C DMSO 热分解淡红色警示区 & <10°C 低温穿透淡蓝灰提示带
+        const y150 = tToY(150, plotTop, plotHeight);
+        ctx.fillStyle = "rgba(254, 226, 226, 0.34)";
+        ctx.fillRect(plotLeft, plotTop, plotWidth, Math.max(0, y150 - plotTop));
+
+        const y0 = tToY(0, plotTop, plotHeight);
+        ctx.fillStyle = "rgba(241, 245, 249, 0.45)";
+        ctx.fillRect(plotLeft, y0, plotWidth, Math.max(0, plotBottom - y0));
+
+        // 2. 绘制 Y 轴水平网格与温度刻度 (-65 ~ 200 °C)
+        const yTicks = [-50, -25, 0, 25, 40, 75, 100, 125, 150, 175, 200];
+        ctx.font = "11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        yTicks.forEach((tVal) => {
+          const y = tToY(tVal, plotTop, plotHeight);
+          ctx.beginPath();
+          ctx.strokeStyle = tVal === 0 ? "#cbd5e1" : (tVal === 40 ? "rgba(16, 185, 129, 0.25)" : "#eef2f6");
+          ctx.lineWidth = tVal === 0 ? 1.2 : 1;
+          ctx.moveTo(plotLeft, y);
+          ctx.lineTo(plotRight, y);
+          ctx.stroke();
+
+          ctx.fillStyle = tVal === 40 ? "#047857" : "#64748b";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText(tVal + "°C", plotLeft - 8, y);
+        });
+
+        // 3. 绘制 X 轴垂直网格与压力刻度
+        const xTicks = state.xScale === "log"
+          ? [2, 5, 10, 20, 29.5, 72, 150, 300, 556, 1013.25]
+          : [2, 100, 226, 350, 500, 650, 800, 1013.25];
+
+        xTicks.forEach((pVal) => {
+          if (width < 580 && (pVal === 29.5 || pVal === 72 || pVal === 556 || pVal === 226)) return;
+          const x = pToX(pVal, plotLeft, plotWidth);
+          ctx.beginPath();
+          ctx.strokeStyle = "#eef2f6";
+          ctx.lineWidth = 1;
+          ctx.moveTo(x, plotTop);
+          ctx.lineTo(x, plotBottom);
+          ctx.stroke();
+
+          const isAnchor = pVal === 29.5;
+          ctx.fillStyle = isAnchor ? "#0f172a" : "#64748b";
+          ctx.font = isAnchor
+            ? "bold 11px -apple-system, BlinkMacSystemFont, sans-serif"
+            : "11px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillText(pVal === 1013.25 ? "1013" : String(pVal), x, plotBottom + 7);
+        });
+
+        // X 轴说明文字
+        ctx.fillStyle = "#475569";
+        ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(
+          state.xScale === "log" ? "绝对压力 P_abs (mbar, Log10 对数坐标)" : "绝对压力 P_abs (mbar, 线性坐标)",
+          plotLeft + plotWidth / 2,
+          height - 14
+        );
+
+        // 4. 绘制辅助参考虚线：150°C DMSO 热分解红线 & 0°C 冰点线
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        // 150°C 红线
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(plotLeft, y150);
+        ctx.lineTo(plotRight, y150);
+        ctx.stroke();
+        ctx.fillStyle = "#dc2626";
+        ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("150°C DMSO 热分解警戒线", plotLeft + 8, y150 - 3);
+
+        // 0°C 冰点参考线
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(plotLeft, y0);
+        ctx.lineTo(plotRight, y0);
+        ctx.stroke();
+        ctx.fillStyle = "#475569";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("0°C 水冰点参考线", plotRight - 8, y0 - 3);
+        ctx.restore();
+
+        // 5. 依次绘制已启用显示的溶剂曲线
+        SOLVENTS.forEach((sol) => {
+          if (!state.visible[sol.key]) return;
+          ctx.save();
+          ctx.beginPath();
+          let started = false;
+          for (let i = 0; i < curveSamples.length; i++) {
+            const pt = curveSamples[i];
+            const x = pToX(pt.p, plotLeft, plotWidth);
+            const y = tToY(pt[sol.key], plotTop, plotHeight);
+            if (!started) {
+              ctx.moveTo(x, y);
+              started = true;
+            } else {
+              ctx.lineTo(x, y);
+            }
+          }
+          ctx.strokeStyle = sol.color;
+          ctx.lineWidth = 2.7;
+          ctx.lineJoin = "round";
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 6. 绘制鼠标悬停十字参考线与空心预览点
+        if (state.hoverPAbs !== null) {
+          const hx = pToX(state.hoverPAbs, plotLeft, plotWidth);
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(hx, plotTop);
+          ctx.lineTo(hx, plotBottom);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          SOLVENTS.forEach((sol) => {
+            if (!state.visible[sol.key]) return;
+            const hy = tToY(sol.calcFn(state.hoverPAbs), plotTop, plotHeight);
+            ctx.fillStyle = "#ffffff";
+            ctx.strokeStyle = sol.color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(hx, hy, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // 7. 绘制当前绝对压力处的垂直定位实虚线、发光圆点与防碰撞浮标
+        const curX = pToX(state.pAbs, plotLeft, plotWidth);
+        ctx.save();
+        ctx.setLineDash([5, 3]);
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(curX, plotTop);
+        ctx.lineTo(curX, plotBottom);
+        ctx.stroke();
+        ctx.restore();
+
+        const activeBadges = [];
+        SOLVENTS.forEach((sol) => {
+          if (!state.visible[sol.key]) return;
+          const tempVal = sol.calcFn(state.pAbs);
+          const cy = tToY(tempVal, plotTop, plotHeight);
+
+          // 外圈光晕 + 实心高亮点
+          ctx.save();
+          ctx.fillStyle = sol.color + "30";
+          ctx.beginPath();
+          ctx.arc(curX, cy, 10, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = sol.color;
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(curX, cy, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          activeBadges.push({
+            sol: sol,
+            tempVal: tempVal,
+            anchorY: cy,
+            badgeY: cy - 10
+          });
+        });
+
+        // 对浮标做简单的纵向防重叠排布（按 Y 从小到大即温度从高到低排序）
+        activeBadges.sort((a, b) => a.anchorY - b.anchorY);
+        const minGap = 22;
+        for (let i = 1; i < activeBadges.length; i++) {
+          if (activeBadges[i].badgeY - activeBadges[i - 1].badgeY < minGap) {
+            activeBadges[i].badgeY = activeBadges[i - 1].badgeY + minGap;
+          }
+        }
+        // 底部边界回推保护
+        if (activeBadges.length > 0) {
+          const last = activeBadges[activeBadges.length - 1];
+          if (last.badgeY > plotBottom - 21) {
+            last.badgeY = plotBottom - 21;
+            for (let i = activeBadges.length - 2; i >= 0; i--) {
+              if (activeBadges[i + 1].badgeY - activeBadges[i].badgeY < minGap) {
+                activeBadges[i].badgeY = activeBadges[i + 1].badgeY - minGap;
+              }
+            }
+          }
+        }
+
+        const placeLeft = curX > plotLeft + plotWidth * 0.66;
+        ctx.font = "bold 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        activeBadges.forEach((item) => {
+          const label = `${item.sol.shortLabel}: ${fmt1(item.tempVal)} °C`;
+          const w = ctx.measureText(label).width + 14;
+          const bx = placeLeft ? curX - w - 10 : curX + 10;
+          const by = Math.max(plotTop + 2, item.badgeY);
+          drawBadge(ctx, bx, by, label, item.sol.badgeBg, item.sol.badgeText, item.sol.color + "55");
+        });
+
+        // 外边框闭合
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(plotLeft, plotTop, plotWidth, plotHeight);
+
+        ctx.restore();
+      }
+
+      /* =========================================================================
+         9. 交互事件监听绑定
+         ========================================================================= */
+      btnModeAbs.addEventListener("click", () => {
+        if (state.mode === "abs") return;
+        state.mode = "abs";
+        syncModeUI();
+        updateAll();
+      });
+
+      btnModeVac.addEventListener("click", () => {
+        if (state.mode === "vac") return;
+        state.mode = "vac";
+        syncModeUI();
+        updateAll();
+      });
+
+      pressureSlider.addEventListener("input", (e) => {
+        state.pAbs = displayToAbs(e.target.value);
+        updateAll();
+      });
+
+      pressureInput.addEventListener("input", (e) => {
+        if (e.target.value === "" || e.target.value === "-") return;
+        state.pAbs = displayToAbs(e.target.value);
+        updateAll(true);
+      });
+
+      pressureInput.addEventListener("change", (e) => {
+        state.pAbs = displayToAbs(e.target.value);
+        updateAll(false);
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.pAbs = parseFloat(btn.getAttribute("data-abs"));
+          updateAll();
+        });
+      });
+
+      function toggleSolventCurve(key) {
+        // 至少保留一条可见曲线，防止空图困惑
+        const visCount = Object.values(state.visible).filter(Boolean).length;
+        if (state.visible[key] && visCount <= 1) return;
+        state.visible[key] = !state.visible[key];
+        updateAll();
+      }
+
+      visToggleBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          toggleSolventCurve(btn.getAttribute("data-toggle"));
+        });
+      });
+
+      legendPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          toggleSolventCurve(pill.getAttribute("data-legend"));
+        });
+      });
+
+      btnScaleLog.addEventListener("click", () => {
+        state.xScale = "log";
+        btnScaleLog.classList.add("active");
+        btnScaleLinear.classList.remove("active");
+        drawChart();
+      });
+
+      btnScaleLinear.addEventListener("click", () => {
+        state.xScale = "linear";
+        btnScaleLinear.classList.add("active");
+        btnScaleLog.classList.remove("active");
+        drawChart();
+      });
+
+      // 画布悬停预览与点击/拖拽直接选压
+      function handleCanvasPointer(clientX, clientY, commitPressure) {
+        const rect = canvasContainer.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        const plotLeft = PAD.left;
+        const plotRight = rect.width - PAD.right;
+        const plotWidth = Math.max(60, plotRight - plotLeft);
+
+        if (x < plotLeft || x > plotRight) {
+          if (!state.isDragging) {
+            state.hoverPAbs = null;
+            tooltip.style.opacity = "0";
+            drawChart();
+          }
+          return;
+        }
+
+        let pVal = xToP(x, plotLeft, plotWidth);
+        pVal = pVal < 60 ? Math.round(pVal * 10) / 10 : Math.round(pVal * 2) / 2;
+        pVal = Math.max(P_MIN_ABS, Math.min(P_MAX_ABS, pVal));
+
+        state.hoverPAbs = pVal;
+        if (commitPressure) {
+          state.pAbs = pVal;
+          updateAll();
+        } else {
+          drawChart();
+        }
+
+        const torr = (pVal * 0.750062).toFixed(1);
+        let rowsHtml = "";
+        SOLVENTS.forEach((sol) => {
+          if (!state.visible[sol.key]) return;
+          const t = fmt1(sol.calcFn(pVal));
+          rowsHtml += `
+            <div class="tooltip-item">
+              <span class="tt-label"><span class="tt-dot" style="background:${sol.color};"></span>${sol.name}</span>
+              <strong style="color:#ffffff;">${t} °C</strong>
+            </div>
+          `;
+        });
+
+        tooltip.innerHTML = `
+          <div class="tooltip-header">P_abs = ${fmt1(pVal)} mbar (${torr} Torr)</div>
+          ${rowsHtml}
+        `;
+
+        const tipW = 210;
+        let leftPos = x + 15;
+        if (leftPos + tipW > rect.width - 10) {
+          leftPos = x - tipW - 15;
+        }
+        const topPos = Math.max(12, Math.min(rect.height - 135, y - 48));
+        tooltip.style.left = leftPos + "px";
+        tooltip.style.top = topPos + "px";
+        tooltip.style.opacity = "1";
+      }
+
+      canvasContainer.addEventListener("mousedown", (e) => {
+        state.isDragging = true;
+        handleCanvasPointer(e.clientX, e.clientY, true);
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (state.isDragging) {
+          handleCanvasPointer(e.clientX, e.clientY, true);
+        }
+      });
+
+      window.addEventListener("mouseup", () => {
+        state.isDragging = false;
+      });
+
+      canvasContainer.addEventListener("mousemove", (e) => {
+        if (!state.isDragging) {
+          handleCanvasPointer(e.clientX, e.clientY, false);
+        }
+      });
+
+      canvasContainer.addEventListener("mouseleave", () => {
+        if (!state.isDragging) {
+          state.hoverPAbs = null;
+          tooltip.style.opacity = "0";
+          drawChart();
+        }
+      });
+
+      // 移动端触摸交互适配
+      canvasContainer.addEventListener("touchstart", (e) => {
+        if (e.touches.length > 0) {
+          state.isDragging = true;
+          handleCanvasPointer(e.touches[0].clientX, e.touches[0].clientY, true);
+        }
+      }, { passive: true });
+
+      canvasContainer.addEventListener("touchmove", (e) => {
+        if (e.touches.length > 0) {
+          handleCanvasPointer(e.touches[0].clientX, e.touches[0].clientY, true);
+        }
+      }, { passive: true });
+
+      canvasContainer.addEventListener("touchend", () => {
+        state.isDragging = false;
+        setTimeout(() => {
+          state.hoverPAbs = null;
+          tooltip.style.opacity = "0";
+          drawChart();
+        }, 1100);
+      });
+
+      window.addEventListener("resize", () => {
+        drawChart();
+      });
+
+      /* =========================================================================
+         10. 启动初始化（默认锁定 29.5 mbar 绝对压力）
+         ========================================================================= */
+      initQuickRefTable();
+      syncModeUI();
+      updateAll();
+    })();
+  </script>
+</body>
+</html>

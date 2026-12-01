@@ -1,0 +1,18 @@
+{
+  "name": "vacuum-vapor-calculator",
+  "version": "1.0.0",
+  "description": "真空蒸汽换算仪 - 多溶剂（DMSO / 水 / 乙腈 / 丙酮）真空饱和蒸汽温度交互换算与对比工具",
+  "private": true,
+  "scripts": {
+    "sync": "cap sync android",
+    "copy": "cap copy android",
+    "open:android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  }
+}
